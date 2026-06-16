@@ -1,0 +1,295 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────
+// GEOGRAPHIC
+// ─────────────────────────────────────────
+
+model District {
+  id          Int            @id @default(autoincrement())
+  name        String         @unique
+  headquarter String
+  latitude    Float
+  longitude   Float
+
+  stations    Station[]
+  trends      CrimeTrend[]
+  hotspots    CrimeHotspot[]
+  users       User[]
+  movements   AccusedMovement[]
+}
+
+model Station {
+  id          Int       @id @default(autoincrement())
+  name        String
+  stationCode String    @unique
+  address     String
+  latitude    Float
+  longitude   Float
+
+  districtId  Int
+  district    District  @relation(fields: [districtId], references: [id])
+
+  cases       Case[]
+  officers    Officer[]
+  users       User[]
+}
+
+// ─────────────────────────────────────────
+// PEOPLE
+// ─────────────────────────────────────────
+
+model Officer {
+  id          Int       @id @default(autoincrement())
+  name        String
+  rank        String
+  badgeNumber String    @unique
+
+  stationId   Int
+  station     Station   @relation(fields: [stationId], references: [id])
+
+  cases       Case[]
+}
+
+model Accused {
+  id              Int               @id @default(autoincrement())
+  name            String
+  age             Int
+  gender          String
+  address         String
+  occupation      String
+  priorCasesCount Int               @default(0)
+  isArrested      Boolean           @default(false)
+  arrestDate      DateTime?
+
+  cases           CaseAccused[]
+  movements       AccusedMovement[]
+  alerts          InterstateAlert[]
+}
+
+model Victim {
+  id         Int          @id @default(autoincrement())
+  age        Int
+  gender     String
+  occupation String
+  injuryType String
+
+  cases      CaseVictim[]
+}
+
+// ─────────────────────────────────────────
+// CORE — FIR
+// ─────────────────────────────────────────
+
+model Case {
+  id              Int           @id @default(autoincrement())
+  firNumber       String        @unique
+  date            DateTime
+  incidentDate    DateTime
+  crimeType       String
+  ipcSection      String
+  description     String
+  status          String
+  latitude        Float
+  longitude       Float
+  address         String
+  beatName        String?
+  villageArea     String?
+  distanceFromPS  Float?
+  offenceDuration String?
+  firType         String?
+  complaintMode   String?
+  convictionCount Int?
+
+  stationId       Int
+  station         Station       @relation(fields: [stationId], references: [id])
+
+  officerId       Int
+  officer         Officer       @relation(fields: [officerId], references: [id])
+
+  accused         CaseAccused[]
+  victims         CaseVictim[]
+  movements       AccusedMovement[]
+
+  @@index([crimeType])
+  @@index([stationId])
+  @@index([date])
+  @@index([status])
+  @@index([latitude, longitude])
+  @@index([crimeType, date])
+  @@index([stationId, crimeType])
+}
+
+// ─────────────────────────────────────────
+// JUNCTION TABLES
+// ─────────────────────────────────────────
+
+model CaseAccused {
+  caseId    Int
+  accusedId Int
+  role      String
+
+  case      Case      @relation(fields: [caseId], references: [id])
+  accused   Accused   @relation(fields: [accusedId], references: [id])
+
+  @@id([caseId, accusedId])
+}
+
+model CaseVictim {
+  caseId   Int
+  victimId Int
+
+  case     Case      @relation(fields: [caseId], references: [id])
+  victim   Victim    @relation(fields: [victimId], references: [id])
+
+  @@id([caseId, victimId])
+}
+
+// ─────────────────────────────────────────
+// TRACKING
+// ─────────────────────────────────────────
+
+model AccusedMovement {
+  id         Int       @id @default(autoincrement())
+  state      String
+  cityName   String
+  latitude   Float
+  longitude  Float
+  date       DateTime
+  source     String
+
+  accusedId  Int
+  accused    Accused   @relation(fields: [accusedId], references: [id])
+
+  caseId     Int?
+  case       Case?     @relation(fields: [caseId], references: [id])
+
+  districtId Int?
+  district   District? @relation(fields: [districtId], references: [id])
+
+  @@index([accusedId])
+  @@index([state])
+  @@index([date])
+}
+
+model InterstateAlert {
+  id            Int       @id @default(autoincrement())
+  fromState     String
+  toState       String
+  reason        String
+  status        String
+  createdAt     DateTime  @default(now())
+  resolvedAt    DateTime?
+
+  accusedId     Int
+  accused       Accused   @relation(fields: [accusedId], references: [id])
+
+  alertedBy     Int
+  alertedByUser User      @relation(fields: [alertedBy], references: [id])
+}
+
+// ─────────────────────────────────────────
+// ANALYTICS — pre calculated
+// ─────────────────────────────────────────
+
+model CrimeTrend {
+  id         Int      @id @default(autoincrement())
+  crimeType  String
+  month      Int
+  year       Int
+  caseCount  Int
+
+  districtId Int
+  district   District @relation(fields: [districtId], references: [id])
+
+  @@unique([districtId, crimeType, month, year])
+  @@index([districtId, year, month])
+}
+
+model CrimeHotspot {
+  id         Int      @id @default(autoincrement())
+  crimeType  String
+  latitude   Float
+  longitude  Float
+  radius     Float
+  caseCount  Int
+  severity   String
+  month      Int
+  year       Int
+
+  districtId Int
+  district   District @relation(fields: [districtId], references: [id])
+}
+
+// ─────────────────────────────────────────
+// AUTH
+// ─────────────────────────────────────────
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  email              String    @unique
+  password           String
+  name               String
+  role               String
+  badgeNumber        String    @unique
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  lastLogin          DateTime?
+  failedAttempts     Int       @default(0)
+  lockedUntil        DateTime?
+  createdAt          DateTime  @default(now())
+
+  stationId          Int?
+  station            Station?  @relation(fields: [stationId], references: [id])
+
+  districtId         Int?
+  district           District? @relation(fields: [districtId], references: [id])
+
+  sessions           Session[]
+  logs               QueryLog[]
+  auditLogs          AuditLog[]
+  interstateAlerts   InterstateAlert[]
+}
+
+model Session {
+  id           Int      @id @default(autoincrement())
+  refreshToken String   @unique
+  ipAddress    String
+  userAgent    String
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+  isRevoked    Boolean  @default(false)
+
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  ipAddress String
+  userAgent String?
+  details   String?
+  timestamp DateTime @default(now())
+
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model QueryLog {
+  id           Int      @id @default(autoincrement())
+  question     String
+  sqlGenerated String
+  resultCount  Int
+  responseTime Int
+  timestamp    DateTime @default(now())
+
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id])
+}
