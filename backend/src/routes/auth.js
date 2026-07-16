@@ -57,7 +57,7 @@ router.post("/login", async (req, res) => {
 
     res.json({
       token,
-      role: user.name,
+      role: user.role,
       name: user.name,
       mustChangePassword: user.mustChangePassword
     })
@@ -84,6 +84,25 @@ async (req, res) => {
     })
 
     res.json({ message: "User created", userId: user.id })
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+// must change password except scrb-admin
+router.post("/change-password", verifyToken, async (req, res) => {
+  try {
+    const { newPassword } = req.body
+    if (!newPassword || newPassword.length < 6) {
+      return res.status(400).json({ error: "Password must be 6+ characters" })
+    }
+
+    const hashed = await bcrypt.hash(newPassword, 12)
+    await prisma.user.update({
+      where: { id: req.user.userId },
+      data: { password: hashed, mustChangePassword: false }
+    })
+
+    res.json({ message: "Password changed successfully" })
   } catch (err) {
     res.status(500).json({ error: err.message })
   }

@@ -23,12 +23,16 @@ router.post("/", verifyToken, applyDataScope, async (req, res) => {
     const cached = await redis.get(historyKey)
     const history = cached ? JSON.parse(cached) : []
 
-    let scopeContext = ""
 
-    if (req.scope.stationId) {
-      scopeContext = `IMPORTANT: This user can ONLY see data for stationId = ${req.scope.stationId}. Always add WHERE c."stationId" = ${req.scope.stationId} in the query.`
-    } else if (req.scope.districtId) {
-      scopeContext = `IMPORTANT: This user can ONLY see data for districtId = ${req.scope.districtId}. JOIN "Station" s ON c."stationId" = s.id and add WHERE s."districtId" = ${req.scope.districtId}.`
+let scopeContext = ""
+if (req.scope.stationId) {
+  scopeContext = `IMPORTANT: This user can ONLY see data for stationId = ${req.scope.stationId}. 
+  Always add WHERE c."stationId" = ${req.scope.stationId}.
+  If the question asks about other stations or districts, still answer for stationId = ${req.scope.stationId} only and mention the restriction in your explanation.`
+}
+     else if (req.scope.districtId) {
+      scopeContext = `IMPORTANT: This user can ONLY see data for districtId = ${req.scope.districtId}. JOIN "Station" s ON c."stationId" = s.id and add WHERE s."districtId" = ${req.scope.districtId}.
+       If the question asks about other stations or districts, still answer for districtId = ${req.scope.districtId} only and mention the restriction in your explanation.`
     }
 
     const sql = await generateSQL(question, history, scopeContext)
@@ -52,10 +56,16 @@ router.post("/", verifyToken, applyDataScope, async (req, res) => {
     } catch (err) {
       dbError = err.message
     }
+// Kannada detect karo
+const isKannada = /[\u0C80-\u0CFF]/.test(question)
 
-    const answer = dbError
-      ? "Sorry, could not fetch data for this query. Please rephrase."
-      : await explainResult(question, data, sql)
+const answer = dbError
+  ? "Sorry, could not fetch data. Please rephrase."
+  : data.length === 0
+  ? isKannada 
+    ? "ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ ಯಾವುದೇ ದಾಖಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ."
+    : "No records found for this query."
+  : await explainResult(question, data, sql, isKannada)
 
     const vizType =
       data.length > 0

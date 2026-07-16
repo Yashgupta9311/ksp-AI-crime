@@ -79,15 +79,40 @@ Rules:
 - No backticks.
 - No explanation.
 - Every generated query must be valid PostgreSQL syntax.
-- If a table alias is defined, ALWAYS use the alias everywhere in SELECT, WHERE, GROUP BY, HAVING, ORDER BY, and JOIN conditions.
-- Never reference the original table name after assigning an alias.
+CRITICAL:
+
+After assigning an alias to a table, the original table name
+MUST NEVER appear again anywhere in the query.
+
+Example:
+
+CORRECT:
+SELECT d."name"
+FROM "District" d
+GROUP BY d."name"
+
+WRONG:
+SELECT "District"."name"
+FROM "District" d
+GROUP BY "District"."name"
+
+Queries violating this rule are INVALID.
+For text comparisons:
+
+- Use ILIKE for case-insensitive matching.
+- Do NOT combine LOWER()/UPPER() with ILIKE.
+- Use either:
+  column ILIKE '%value%'
+  OR
+  LOWER(column) LIKE LOWER('%value%')
+- Prefer ILIKE.
 
 
 `
 
 export async function generateSQL(question, conversationHistory = [], scopeContext = "") {
   const response = await groq.chat.completions.create({
-    model: "llama-3.3-70b-versatile",
+    model: "meta-llama/llama-4-scout-17b-16e-instruct",
     messages: [
       {
         role: "system",
@@ -97,7 +122,8 @@ ${DB_SCHEMA}
 
 ${scopeContext}
 
-Return ONLY the raw SQL query starting with SELECT.`
+Return ONLY the raw SQL query starting with SELECT.
+User may ask in Kannada or English — always return SQL only`
       },
       ...conversationHistory,
       { role: "user", content: `Convert to SQL: ${question}` }
@@ -111,23 +137,27 @@ Return ONLY the raw SQL query starting with SELECT.`
   return sql
 }
 
-export async function explainResult(question, data, sql) {
+export async function explainResult(question, data, sql, isKannada = false) {
   const summary = {
     totalRecords: data.length,
     sample: data.slice(0, 5)
   }
 
   const response = await groq.chat.completions.create({
-    model: "llama-3.3-70b-versatile",
+    model: "meta-llama/llama-4-scout-17b-16e-instruct",
     messages: [{
       role: "system",
-      content: `You are a police analyst for Karnataka State Police SCRB.
-Explain data clearly in 2-3 lines for a police officer. Be factual and concise.`
+      content: isKannada
+        ? `You are a police analyst. The user asked in Kannada. 
+           Explain data clearly in 2-3 lines IN KANNADA LANGUAGE ONLY.
+           Use Kannada script. Be factual and concise.`
+        : `You are a police analyst for Karnataka State Police SCRB.
+           Explain data clearly in 2-3 lines for a police officer. Be factual and concise.`
     }, {
       role: "user",
       content: `Question: ${question}
 Result summary: ${JSON.stringify(summary)}
-Give a clear answer based on this data.`
+Give a clear answer.`
     }]
   })
 
@@ -138,7 +168,7 @@ export async function detectVizType(question, data) {
   if (data.length === 0) return "simple"
 
   const response = await groq.chat.completions.create({
-    model: "llama-3.3-70b-versatile",
+    model: "meta-llama/llama-4-scout-17b-16e-instruct",
     messages: [{
       role: "user",
       content: `Question: "${question}"

@@ -19,11 +19,15 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "express-rate-limit": "^8.5.2",
+    "graphology": "^0.26.0",
+    "graphology-components": "^1.5.4",
+    "graphology-metrics": "^2.4.0",
     "groq-sdk": "^1.2.1",
     "helmet": "^8.2.0",
     "ioredis": "^5.11.1",
     "jsonwebtoken": "^9.0.3",
     "prisma": "^5.22.0",
-    "puppeteer": "^25.1.0"
+    "puppeteer": "^25.1.0",
+    "simple-statistics": "^7.9.3"
   }
 }
