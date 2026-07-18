@@ -8,36 +8,36 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const token = localStorage.getItem("token")
-    const role  = localStorage.getItem("role")
-    const name  = localStorage.getItem("name")
-    if (token) setUser({ token, role, name })
+    const role = localStorage.getItem("role")
+    const name = localStorage.getItem("name")
+    const mustChangePassword = localStorage.getItem("mustChangePassword") === "true"
+    if (role) setUser({ role, name, mustChangePassword })
     setLoading(false)
   }, [])
 
-const login = async (email, password) => {
-  const res = await authAPI.login(email, password)
-  const { token, role, name, mustChangePassword } = res.data
-  localStorage.setItem("token", token)
-  localStorage.setItem("role", role)
-  localStorage.setItem("name", name)
-  localStorage.setItem("mustChangePassword", String(mustChangePassword))
-  setUser({ token, role, name, mustChangePassword })
-  return res.data
-}
+  const login = async (email, password) => {
+    const res = await authAPI.login(email, password)
+    const { role, name, mustChangePassword } = res.data
+    localStorage.setItem("role", role)
+    localStorage.setItem("name", name)
+    localStorage.setItem("mustChangePassword", String(mustChangePassword))
+    setUser({ role, name, mustChangePassword })
+    return res.data
+  }
 
   const logout = () => {
     localStorage.clear()
     setUser(null)
   }
+
   const updateUser = (updates) => {
-  const updated = { ...user, ...updates }
-  localStorage.setItem("mustChangePassword", updated.mustChangePassword)
-  setUser(updated)
-}
+    const updated = { ...user, ...updates }
+    localStorage.setItem("mustChangePassword", String(updated.mustChangePassword))
+    setUser(updated)
+  }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading , updateUser }}>
+    <AuthContext.Provider value={{ user, login, logout, loading, updateUser }}>
       {children}
     </AuthContext.Provider>
   )

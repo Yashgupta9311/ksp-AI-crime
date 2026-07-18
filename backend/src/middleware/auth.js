@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken"
 
 export const verifyToken = (req, res, next) => {
-  const token = req.headers.authorization?.split(" ")[1]
+  //  Pehle cookie check karo, fallback Authorization header (Postman/testing ke liye)
+  const token = req.cookies?.token || req.headers.authorization?.split(" ")[1]
   if (!token) return res.status(401).json({ error: "No token" })
 
   try {
@@ -12,6 +13,8 @@ export const verifyToken = (req, res, next) => {
     return res.status(401).json({ error: "Invalid token" })
   }
 }
+
+// ... requireRole aur applyDataScope same rahenge
 
 export const requireRole = (...roles) => (req, res, next) => {
   if (!roles.includes(req.user.role)) {

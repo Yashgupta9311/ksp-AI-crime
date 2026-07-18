@@ -17,7 +17,6 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid credentials" })
     }
 
-    // Brute force check
     if (user.lockedUntil && user.lockedUntil > new Date()) {
       const mins = Math.ceil((user.lockedUntil - new Date()) / 60000)
       return res.status(401).json({ error: `Account locked. Try after ${mins} min` })
@@ -29,7 +28,7 @@ router.post("/login", async (req, res) => {
         where: { id: user.id },
         data: {
           failedAttempts: { increment: 1 },
-          lockedUntil: user.failedAttempts >= 3  //max 3 times wrong password after that locked for 30 min
+          lockedUntil: user.failedAttempts >= 3
             ? new Date(Date.now() + 30 * 60 * 1000)
             : null
         }
@@ -42,11 +41,10 @@ router.post("/login", async (req, res) => {
       data: { failedAttempts: 0, lastLogin: new Date() }
     })
 
-
     const token = jwt.sign(
       {
         userId:     user.id,
-        role:       user.role,        // "inspector" / "sp" / "scrb_admin"
+        role:       user.role,
         stationId:  user.stationId,
         districtId: user.districtId
       },
@@ -54,9 +52,15 @@ router.post("/login", async (req, res) => {
       { expiresIn: "8h" }
     )
 
+    //  Token ab cookie me — cross-origin ke liye SameSite=None + Secure
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+      maxAge: 8 * 60 * 60 * 1000
+    })
 
     res.json({
-      token,
       role: user.role,
       name: user.name,
       mustChangePassword: user.mustChangePassword
@@ -67,7 +71,6 @@ router.post("/login", async (req, res) => {
   }
 })
 
-// only admin and sp
 router.post("/create-user", verifyToken, requireRole("scrb_admin", "sp"), 
 async (req, res) => {
   try {
@@ -88,7 +91,7 @@ async (req, res) => {
     res.status(500).json({ error: err.message })
   }
 })
-// must change password except scrb-admin
+
 router.post("/change-password", verifyToken, async (req, res) => {
   try {
     const { newPassword } = req.body
@@ -108,7 +111,6 @@ router.post("/change-password", verifyToken, async (req, res) => {
   }
 })
 
-// run only first time to create the admin
 router.post("/seed-admin", async (req, res) => {
   try {
     const exists = await prisma.user.findFirst({ where: { role: "scrb_admin" } })

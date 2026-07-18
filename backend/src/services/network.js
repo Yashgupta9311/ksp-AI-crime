@@ -135,7 +135,7 @@ const nodes = connectedNodes.map(c => ({
     .sort((a, b) => b.caseCount - a.caseCount)
 
   const explanation = await groq.chat.completions.create({
-    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+    model: "openai/gpt-oss-20b",
     messages: [{
       role: "system",
       content: "You are a crime analyst. Explain case network findings in 2-3 lines for police."

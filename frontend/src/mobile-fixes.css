@@ -1,0 +1,132 @@
+/* ============================================
+   MOBILE RESPONSIVE FIXES — sirf @media (max-width) ke andar
+   Koi desktop styling touch nahi hoti
+   ============================================ */
+
+@media (max-width: 768px) {
+
+  /* Global overflow rokna — sabse pehla fix, "unven length" ka main cause */
+  html, body, #root {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+
+  * {
+    box-sizing: border-box !important;
+  }
+
+  /* ===== LAYOUT.JSX — Sidebar + Topbar ===== */
+
+  /* Sidebar ko mobile pe hamesha compact (icon-only) rakho, chahe state kuch bhi ho */
+  div[style*="width: 240px"],
+  div[style*="width: 64px"] {
+    width: 56px !important;
+    min-width: 56px !important;
+  }
+
+  /* Sidebar ke andar text labels (jab expanded tha) hide karo mobile pe taaki squeeze na ho */
+  nav button span {
+    display: none !important;
+  }
+
+  /* Topbar padding kam karo */
+  div[style*="height: 56px"] {
+    padding: 0 10px !important;
+  }
+
+  /* Date text chhota karo topbar me taaki overflow na ho */
+  div[style*="height: 56px"] > div:first-child {
+    font-size: 11px !important;
+  }
+
+  /* Main page content padding kam karo mobile pe */
+  div[style*="padding: 24px"] {
+    padding: 12px !important;
+  }
+
+  /* ===== DASHBOARD — stat cards stack karo ===== */
+  div[style*="repeat(auto-fit, minmax(200px, 1fr))"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* ===== CHAT — suggestions ek column me stack karo ===== */
+  div[style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Chat message bubble ko zyada width do mobile pe (padhne me aasan) */
+  div[style*="max-width: 75%"] {
+    max-width: 90% !important;
+  }
+
+  /* Chat input area — voice language buttons wrap karein */
+  div[style*="Voice Language"] {
+    flex-wrap: wrap !important;
+  }
+
+  /* ===== ANALYTICS — filters aur map ===== */
+
+  /* Filters section ek column me stack, full width inputs */
+  div[style*="flex-wrap: wrap"] input {
+    width: 100% !important;
+  }
+
+  /* Leaflet map height kam karo mobile pe */
+  .leaflet-container {
+    height: 280px !important;
+  }
+
+  /* ===== TABLES — horizontal scroll allow karo, crash na ho ===== */
+  table {
+    display: block !important;
+    overflow-x: auto !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+  }
+
+  /* ===== CHARTS — full width force ===== */
+  .recharts-wrapper,
+  .recharts-responsive-container,
+  .recharts-surface {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* ===== LOGIN / CHANGE-PASSWORD — eye icon overlap fix ===== */
+  div[style*="maxWidth: 420px"],
+  div[style*="max-width: 420px"] {
+    max-width: 100% !important;
+    padding: 0 16px !important;
+  }
+
+  /* Input fields eye-icon ke saath overlap na ho */
+  input[type="password"],
+  input[type="text"],
+  input[type="email"] {
+    width: 100% !important;
+    font-size: 16px !important; /* iOS zoom-on-focus rokta hai */
+  }
+
+  h1 {
+    font-size: 22px !important;
+  }
+}
+
+/* ============================================
+   DARK MODE — invisible buttons fix (sabhi screen sizes)
+   ============================================ */
+
+/* Transparent background wale outline buttons ko minimum visibility do */
+button[style*="background: transparent"],
+button[style*="background:transparent"] {
+  border-width: 1px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+}
+
+/* Icon-only buttons (sidebar toggle, jaise) hamesha dikhne chahiye */
+button svg {
+  flex-shrink: 0 !important;
+}

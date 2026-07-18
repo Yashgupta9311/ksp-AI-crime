@@ -1,9 +1,14 @@
-import Groq from "groq-sdk"
 import dotenv from "dotenv";
 
-dotenv.config();
+dotenv.config({
+  path: "./src/.env"
+});
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
+import Groq from "groq-sdk";
+
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY
+});
 
 const DB_SCHEMA = `
 PostgreSQL Database Schema for Karnataka State Police SCRB:
@@ -112,7 +117,7 @@ For text comparisons:
 
 export async function generateSQL(question, conversationHistory = [], scopeContext = "") {
   const response = await groq.chat.completions.create({
-    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+    model: "openai/gpt-oss-20b",
     messages: [
       {
         role: "system",
@@ -144,7 +149,7 @@ export async function explainResult(question, data, sql, isKannada = false) {
   }
 
   const response = await groq.chat.completions.create({
-    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+    model: "openai/gpt-oss-20b",
     messages: [{
       role: "system",
       content: isKannada
@@ -168,7 +173,7 @@ export async function detectVizType(question, data) {
   if (data.length === 0) return "simple"
 
   const response = await groq.chat.completions.create({
-    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+    model: "openai/gpt-oss-20b",
     messages: [{
       role: "user",
       content: `Question: "${question}"

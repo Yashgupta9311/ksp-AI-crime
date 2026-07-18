@@ -1,0 +1,10 @@
+{
+  "command": "npm start",
+  "build_path": "./",
+  "stack": "node18",
+  "memory": 256,
+  "env_variables": {},
+  "scripts": {
+    "build": "npm run build"
+  }
+}

@@ -162,7 +162,7 @@ export async function runFullAnalysis(monthlyCounts, district, crimeType) {
   const seasonality = detectSeasonality(monthlyCounts)
 
   const explanation = await groq.chat.completions.create({
-    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+    model: "openai/gpt-oss-20b",
     messages: [{
       role: "system",
       content: "You are a crime analyst. Explain findings in 3-4 lines for a police officer. Be concise and factual."

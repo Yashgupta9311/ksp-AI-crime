@@ -1,10 +1,15 @@
 import axios from "axios"
 
-const api = axios.create({ baseURL: "http://localhost:5000" })
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000",
+  withCredentials: true,
+  headers: { "Content-Type": "text/plain" }
+})
 
 api.interceptors.request.use(config => {
-  const token = localStorage.getItem("token")
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (config.data && typeof config.data === "object") {
+    config.data = JSON.stringify(config.data)
+  }
   return config
 })
 
@@ -12,9 +17,7 @@ api.interceptors.response.use(
   res => res,
   err => {
     if (err.response?.status === 401) {
-      // Sirf redirect karo agar login page PE NAHI hain
       if (!window.location.pathname.includes("/login")) {
-        localStorage.clear()
         window.location.href = "/login"
       }
     }
@@ -30,7 +33,7 @@ export const authAPI = {
 
 export const chatAPI = {
   send: (question, sessionId) => api.post("/chat", { question, sessionId }),
-  clearHistory: (sessionId) => api.delete(`/chat/history/${sessionId}`),
+  clearHistory: (sessionId) => api.post(`/chat/history/${sessionId}/clear`),
 }
 
 export const casesAPI = {

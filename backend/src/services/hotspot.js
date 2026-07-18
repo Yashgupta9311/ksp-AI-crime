@@ -116,7 +116,7 @@ export async function findHotspots(districtId, crimeType, year) {
   hotspots.sort((a, b) => b.riskScore - a.riskScore)
 
   const explanation = await groq.chat.completions.create({
-    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+    model: "openai/gpt-oss-20b",
     messages: [{
       role: "system",
 content: `

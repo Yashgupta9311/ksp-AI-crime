@@ -1,4 +1,7 @@
 import dotenv from "dotenv"
+dotenv.config({
+  path: "./src/.env"
+});
 import { fileURLToPath } from "url"
 import { dirname, join } from "path"
 

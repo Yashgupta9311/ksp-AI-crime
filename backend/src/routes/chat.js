@@ -109,7 +109,8 @@ const answer = dbError
   }
 })
 
-router.delete("/history/:sessionId", verifyToken, async (req, res) => {
+//  DELETE se POST me badla — preflight avoid karne ke liye (DELETE method hamesha preflight trigger karta hai)
+router.post("/history/:sessionId/clear", verifyToken, async (req, res) => {
   const key = `chat:${req.user.userId}:${req.params.sessionId}`
 
   await redis.del(key)
