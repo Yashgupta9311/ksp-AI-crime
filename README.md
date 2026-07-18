@@ -302,6 +302,4 @@ catalyst deploy --only slate
 
 ---
 
-## License
 
-[Add your license here, e.g. MIT]
