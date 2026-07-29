@@ -4,6 +4,9 @@ An AI-powered crime intelligence platform built for the **State Crime Records Bu
 
 Built for **KSP Datathon 2026**.
 
+> ⚠️ **Demo Login (for evaluation):** `admin@ksp.gov.in` / `admin123`
+> Log in at the live deployment below to test the app directly.
+
 > **Data note:** This prototype is seeded with **real, publicly available crime-record data** (the KSP dataset on Kaggle) — real IPC section codes, real district/station names, and 1000+ real officer names — rather than synthetic/mock data. Case totals shown in the seeded database reflect that real dataset (~700+ cases at time of writing).
 
 ---
@@ -299,7 +302,3 @@ catalyst deploy --only slate
 - No native mobile app yet — the web app is responsive but not a packaged mobile client
 - Voice support currently covers English, Hindi, and Kannada only
 - No audit-log UI yet for reviewing who ran which query (queries are logged in `QueryLog` in the database, but not yet surfaced in the UI)
-
----
-
-
