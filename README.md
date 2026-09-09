@@ -1,8 +1,8 @@
-# SCRB Crime Intelligence Platform
+# NCRB Crime Intelligence Platform
 
 An AI-powered crime intelligence platform built for the **State Crime Records Bureau (SCRB), Karnataka State Police**. Officers can query real crime-record data using natural language — typed or spoken, in English, Hindi, or Kannada — and instantly get an answer, the auto-generated SQL query behind it, and a chart or table.
 
-Built for **KSP Datathon 2026**.
+Built for ** SIH 2026**.
 
 > ⚠️ **Demo Login (for evaluation):** `admin@ksp.gov.in` / `admin123`
 > Log in at the live deployment below to test the app directly.
